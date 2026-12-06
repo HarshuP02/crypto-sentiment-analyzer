@@ -1,6 +1,7 @@
 import re
 import hashlib
 import threading
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 import pandas as pd
@@ -130,13 +131,18 @@ def scheduled_job():
                 continue
 
             yf_ticker = details["yf_ticker"]
-            price_data = yf.download(
-                tickers=yf_ticker,
-                period="2d",
-                interval="1h",
-                progress=False,
-                multi_level_index=False
-            )
+            price_data = pd.DataFrame()
+            for attempt in range(2):
+                time.sleep(1.5)
+                price_data = yf.download(
+                    tickers=yf_ticker,
+                    period="2d",
+                    interval="1h",
+                    progress=False,
+                    multi_level_index=False
+                )
+                if not price_data.empty and len(price_data) >= 6 and "Close" in price_data.columns:
+                    break
 
             if not price_data.empty and len(price_data) >= 6 and "Close" in price_data.columns:
                 valid_price = price_data.dropna(subset=["Close"])

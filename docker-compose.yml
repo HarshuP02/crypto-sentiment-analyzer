@@ -45,6 +45,9 @@ services:
     depends_on:
       postgres_db:
         condition: service_healthy
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
 
   # 3. Streamlit Frontend Dashboard
   dashboard_ui:
@@ -70,6 +73,9 @@ services:
     depends_on:
       postgres_db:
         condition: service_healthy
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
 
 volumes:
   hf_cache:
